@@ -186,28 +186,14 @@ textarea,
 .list-tr.check-tr.checked .inp-checkbox-row{
 	--color-border:var(--color-background-dark) !important;
 	background:hsl(var(--color-background-dark));
-}
-
-.field-group {
-	padding: .2rem;
-	background: hsl(0 0% 0% / 10%);
-	border-radius: .2rem;
-}
-
-.field-group-label {
-	padding: .3rem .4rem;
-	font-size: .9rem;
-	cursor: default;
 }*/
 
 .field-group {
-	display: grid;
-	gap: .8rem;
+	display: flex;
+	flex-wrap: wrap;
 	min-width: 0;
 	margin: 0;
-	padding: .6rem .9rem .9rem;
-	border: 1px solid hsl(0 0% 88%);
-	border-radius: .5rem;
+	padding: .6rem;
 }
 
 .field-group > legend {
@@ -237,7 +223,7 @@ textarea,
 
 .field-label label,
 .field-label-inline label {
-	font-size: .8rem;
+	font-size: .7rem;
 	line-height: 1.3;
 	text-align: left;
 }
@@ -264,18 +250,13 @@ textarea,
 	border: 1px solid hsl(0 0% 88%);
 	border-radius: .4rem;
 	background: hsl(0 0% 97% / 90%);
+	font-size: .9rem;
 	line-height: 1.4;
 	overflow-wrap: anywhere;
 }
 
 .field-data:empty::before {
 	content: "\00a0";
-}
-
-.field-group .field-data {
-	padding: 0 .3rem;
-	border: 0;
-	background: transparent;
 }
 
 .field-error {
