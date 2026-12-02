@@ -1,5 +1,5 @@
 export function create(){
-	const data = Object.create(null), sort = Object.create(null), cache = Object.create(null), dirty = Object.create(null), listeners = Object.create(null), o = {
+	const data = Object.create(null), order = Object.create(null), cache = Object.create(null), dirty = Object.create(null), listeners = Object.create(null), o = {
 		subscribe(table, callback){
 			(listeners[table] ||= new Set()).add(callback);
 			
@@ -46,7 +46,7 @@ export function create(){
 					Object.freeze(entry)
 				])
 			);
-			sort[table] = entries.sort;
+			order[table] = entries.order;
 			delete cache[table];
 			dirty[table] = false;
 			notify(table);
@@ -54,7 +54,7 @@ export function create(){
 		clear(){
 			for(const table of Object.keys(data)){
 				data[table] = new Map();
-				delete sort[table];
+				delete order[table];
 				delete dirty[table];
 				cache[table] = Object.freeze([]);
 				notify(table);
@@ -70,7 +70,7 @@ export function create(){
 		
 		let values = Array.from(map.values());
 		if(dirty[table]){
-			const key = sort[table];
+			const key = order[table];
 			if(key){
 				values.sort((a, b)=>{
 					if(a[key] < b[key]) return -1;

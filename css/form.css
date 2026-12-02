@@ -259,6 +259,10 @@ textarea,
 	content: "\00a0";
 }
 
+.field-data-toggle {
+	
+}
+
 .field-error {
 	position: absolute;
 	top: calc(100% + .3rem);
