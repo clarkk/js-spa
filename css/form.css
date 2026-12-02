@@ -202,7 +202,7 @@ textarea,
 	font-weight: 600;
 }
 
-.field-container {
+.field {
 	position: relative;
 	display: inline-flex;
 	flex-direction: column;
@@ -244,7 +244,7 @@ textarea,
 	padding: var(--input-width-focus-shadow);
 }
 
-.field-data {
+.field-value {
 	min-height: 1.4em;
 	padding: .4rem .6rem;
 	border: 1px solid hsl(0 0% 88%);
@@ -255,11 +255,11 @@ textarea,
 	overflow-wrap: anywhere;
 }
 
-.field-data:empty::before {
+.field-value:empty::before {
 	content: "\00a0";
 }
 
-.field-data-toggle {
+.field-value-toggle {
 	
 }
 
@@ -284,7 +284,7 @@ textarea,
 	pointer-events: none;
 }
 
-.field-container:focus-within .field-error.active {
+.field:focus-within .field-error.active {
 	visibility: visible;
 	opacity: 1;
 	transform: translateY(0);

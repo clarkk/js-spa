@@ -101,9 +101,9 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 		},
 		html: Object.freeze({
 			field(name, label=null, width=null){
-				const id = prepare_field_id(name);
+				const id = field_id(name);
 				return `
-					<div class="field-container ${label ? 'field-label' : ''}" style="width:${prepare_field_width(name, width)}">
+					<div class="field ${label ? 'field-label' : ''}" style="width:${field_width(name, width)}">
 						${label ? `<label>${fmt.html(label)}</label>` : ''}
 						<div id="${id}" class="${label ? 'field-input' : ''}"></div>
 						<div id="${field_error_id(id)}" class="field-error"></div>
@@ -111,9 +111,9 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 				`;
 			},
 			field_inline(name, label, width){
-				const id = prepare_field_id(name);
+				const id = field_id(name);
 				return `
-					<div class="field-container field-label-inline">
+					<div class="field field-label-inline">
 						${fields.get(name).type === TYPE_CHECKBOX ? `
 							<label>${fmt.html(label)}</label>
 							<div id="${id}" class="field-input"></div>
@@ -131,7 +131,7 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 				return o.html.field(name);
 			},
 			button(name){
-				return `<div id="${prepare_button_id(name)}"></div>`;
+				return `<div id="${button_id(name)}"></div>`;
 			},
 			buttons(){
 				return Object.keys(o.buttons()).map(button=>
@@ -471,19 +471,19 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 		else if(apply_fields !== null) throw Error('Fields must be defined');
 	}
 	
-	function prepare_field_id(name){
+	function field_id(name){
 		valid_field_name(name);
 		return fields.get(name).id;
 	}
 	
-	function prepare_field_width(name, width){
-		width ??= fields.get(name).width;
-		return Number.isFinite(width) ? width+'rem' : (width || '100%');
-	}
-	
-	function prepare_button_id(name){
+	function button_id(name){
 		valid_button_name(name);
 		return buttons[name].id;
+	}
+	
+	function field_width(name, width){
+		width ??= fields.get(name).width;
+		return Number.isFinite(width) ? width+'rem' : (width || '100%');
 	}
 	
 	function prepare_field(name, value){
