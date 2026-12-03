@@ -56,6 +56,27 @@ export function fields_val_reset(fields){
 	return data;
 }
 
+export const html = Object.freeze({
+	field_value(fields, name, value, label, width=null){
+		const entry = fields.find(f=>f[0] === name);
+		if(!entry) throw Error(`Field '${name}' does not exist`);
+		
+		const field = entry[1] ?? {};
+		return `
+			<div class="field field-label" style="width:${field_width_unit(width ?? field.width)}">
+				<label>${fmt.html(label)}</label>
+				${field.type === TYPE_CHECKBOX ? `
+					<div class="field-value-toggle">
+						<i class="bi bi-${value ? 'check-circle-fill' : 'x-circle'}"></i>
+					</div>
+				` : `
+					<div class="field-value">${fmt.html(value)}</div>
+				`}
+			</div>
+		`;
+	}
+});
+
 export function fieldset(store, fields, buttons, model_input=null, internal=null){
 	let active = true, has_error = false, sending = false;
 	const model_schema = model_input ? store.schema.get(model_input.type, model_input.name) : null;
@@ -110,16 +131,17 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 					</div>
 				`;
 			},
-			field_inline(name, label, width){
+			field_inline(name, label, width=null){
 				const id = field_id(name);
 				return `
 					<div class="field field-label-inline">
+						<label>${fmt.html(label)}</label>
 						${fields.get(name).type === TYPE_CHECKBOX ? `
-							<label>${fmt.html(label)}</label>
 							<div id="${id}" class="field-input"></div>
 						` : `
-							
+							<div id="${id}" class="field-input" style="width:${field_width(name, width)}"></div>
 						`}
+						<div id="${field_error_id(id)}" class="field-error"></div>
 					</div>
 				`;
 			},
@@ -482,8 +504,7 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 	}
 	
 	function field_width(name, width){
-		width ??= fields.get(name).width;
-		return Number.isFinite(width) ? width+'rem' : (width || '100%');
+		return field_width_unit(width ?? fields.get(name).width);
 	}
 	
 	function prepare_field(name, value){
@@ -1018,6 +1039,10 @@ function clear_field_error(id){
 		if(!elm.classList.contains('active')) elm.innerHTML = '';
 		this.remove();
 	});
+}
+
+function field_width_unit(width){
+	return Number.isFinite(width) ? width+'rem' : (width || '100%');
 }
 
 function field_error_id(id){
