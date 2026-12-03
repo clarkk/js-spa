@@ -127,7 +127,7 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 					<div class="field ${label ? 'field-label' : ''}" style="width:${field_width(name, width)}">
 						${label ? `<label>${fmt.html(label)}</label>` : ''}
 						<div id="${id}" class="${label ? 'field-input' : ''}"></div>
-						<div id="${field_error_id(id)}" class="field-error"></div>
+						<div id="${field_error_id(id)}" class="field-error" popover="manual" style="position-anchor:--${id}"></div>
 					</div>
 				`;
 			},
@@ -141,7 +141,7 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 						` : `
 							<div id="${id}" class="field-input" style="width:${field_width(name, width)}"></div>
 						`}
-						<div id="${field_error_id(id)}" class="field-error"></div>
+						<div id="${field_error_id(id)}" class="field-error" popover="manual" style="position-anchor:--${id}"></div>
 					</div>
 				`;
 			},
@@ -272,10 +272,10 @@ export function fieldset(store, fields, buttons, model_input=null, internal=null
 					continue;
 				}
 				
-				if(field.type === TYPE_DROPDOWN && !field.Dropdown?.select() && data[k] === ''){
+				/*if(field.type === TYPE_DROPDOWN && !field.Dropdown?.select() && data[k] === ''){
 					data[k] = null;
 					continue;
-				}
+				}*/
 				
 				if(field.parse_types){
 					const value = field.parse_types(data[k]);
@@ -645,6 +645,8 @@ function create_field(fieldset, name, value, model_input, set_tabindex_field, ta
 			
 			input = document.getElementById(input_id);
 			if(!input) return;
+			
+			input.style.setProperty('anchor-name', `--${field.id}`);
 			
 			input.addEventListener('keydown', async e=>{
 				if(input.disabled || field.Dropdown?.keydown(e)) return;
@@ -1026,19 +1028,13 @@ function set_field_error(id, msg){
 	const elm = document.getElementById(field_error_id(id));
 	if(elm){
 		elm.innerHTML = fmt.html(msg);
-		elm.classList.add('active');
+		elm.showPopover();
 	}
 }
 
 function clear_field_error(id){
 	const elm = document.getElementById(field_error_id(id));
-	if(!elm) return;
-	
-	elm.classList.remove('active');
-	dom.event_transitionend(elm, function(){
-		if(!elm.classList.contains('active')) elm.innerHTML = '';
-		this.remove();
-	});
+	if(elm) elm.hidePopover();
 }
 
 function field_width_unit(width){

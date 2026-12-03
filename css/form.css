@@ -264,16 +264,21 @@ textarea,
 }
 
 .field-error {
-	position: absolute;
-	top: calc(100% + .3rem);
-	left: 0;
-	z-index: 2;
+	position: fixed;
+	position-visibility: anchors-visible;
+	position-visibility: anchor-visible;
+	position-try-fallbacks: flip-block
+	inset: auto;
+	top: calc(anchor(bottom) + 4px);
+	left: anchor(left);
 	width: max-content;
 	max-width: min(22rem, calc(100vw - 2rem));
+	margin: 0;
 	padding: .5rem .6rem;
 	font-size: .9rem;
 	color: hsl(0 0% 100%);
 	background: hsl(var(--color-error));
+	border: 0;
 	border-radius: .4rem;
 	box-shadow: 0 .3rem 1rem hsl(0 0% 0% / 12%);
 	visibility: hidden;
@@ -284,7 +289,7 @@ textarea,
 	pointer-events: none;
 }
 
-.field:focus-within .field-error.active {
+.field:focus-within > .field-error:popover-open {
 	visibility: visible;
 	opacity: 1;
 	transform: translateY(0);
