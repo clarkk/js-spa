@@ -27,16 +27,19 @@
 
 .field-dropdown-panel {
 	position: fixed;
-	z-index: 3;
-	display: none;
+	position-visibility: anchors-visible;
+	position-visibility: anchor-visible;
+	position-try-fallbacks: flip-block;
+	inset: auto;
+	top: calc(anchor(bottom) + 4px);
+	left: anchor(left);
+	margin: 0;
+	border: 0;
+	padding: 0;
 	background: hsl(0 0% 100%);
 	border-radius: .6rem;
 	box-shadow: 0 .4rem 1.2rem hsl(0 0% 80%);
 	overflow: hidden;
-}
-
-.field-dropdown-panel.active {
-	display: block;
 }
 
 .field-dropdown-list-header,

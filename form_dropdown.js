@@ -3,9 +3,9 @@ import * as fmt from 'fmt';
 import * as time from 'time';
 import * as frm from 'frm';
 
-let active = null, position_frame = null, panel = null;
+let active = null, panel = null;
 
-const CLASS_ACTIVE='active', CLASS_SELECTED='selected', PADDING=4;
+const CLASS_ACTIVE='active', CLASS_SELECTED='selected';
 
 export function create(store, parent, value, format){
 	let container = null, rendered = false, opened = false, component = null, definition = null;
@@ -33,7 +33,6 @@ export function create(store, parent, value, format){
 			if(opened && active?.container === container){
 				component.open?.();
 				component.render();
-				position();
 				component.scroll_selected?.();
 			}
 			
@@ -125,14 +124,15 @@ export function create(store, parent, value, format){
 			component.render();
 			
 			container.classList.add(CLASS_ACTIVE);
-			panel.classList.add(CLASS_ACTIVE);
+			
+			panel.style.setProperty('position-anchor', inputs.text.style.getPropertyValue('anchor-name'));
+			
 			active = {
 				container,
-				position,
 				close: controls.close
 			};
 			
-			position();
+			panel.showPopover();
 			component.scroll_selected?.();
 		},
 		close(){
@@ -142,7 +142,7 @@ export function create(store, parent, value, format){
 			
 			if(active?.container === container){	
 				container.classList.remove(CLASS_ACTIVE);
-				panel?.classList.remove(CLASS_ACTIVE);
+				if(panel?.isConnected && panel.matches(':popover-open')) panel.hidePopover();
 				active = null;
 			}
 		}
@@ -161,23 +161,6 @@ export function create(store, parent, value, format){
 		}
 	}
 	
-	function position(){
-		if(!opened || !inputs.text?.isConnected || !panel?.isConnected) return;
-		
-		const rect = inputs.text.getBoundingClientRect();
-		
-		if(rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth){
-			controls.close();
-			return;
-		}
-		
-		panel.style.left = rect.left+'px';
-		
-		const panel_height = panel.offsetHeight, space_below = window.innerHeight - rect.bottom, space_above = rect.top;
-		if(space_below >= panel_height || space_below >= space_above) panel.style.top = (rect.bottom + PADDING)+'px';
-		else panel.style.top = Math.max(0, rect.top - panel_height - PADDING)+'px';
-	}
-	
 	return {
 		api: Object.freeze(o),
 		input_val
@@ -186,12 +169,6 @@ export function create(store, parent, value, format){
 
 export function clear(){
 	active?.close();
-	
-	if(position_frame !== null){
-		cancelAnimationFrame(position_frame);
-		position_frame = null;
-	}
-	
 	panel?.remove();
 	panel = null;
 }
@@ -236,13 +213,13 @@ function create_list(store, inputs, field_val, controls, def, is_open){
 				controls.close();
 			});
 			
-			panel.addEventListener('pointerdown', e=>{
+			panel.onpointerdown = e=>{
 				if(e.target.closest('li')) return;
 				
 				e.preventDefault();
 				e.stopPropagation();
 				inputs.text.focus();
-			});
+			};
 			
 			return o;
 		},
@@ -377,13 +354,13 @@ function create_calendar(store, inputs, field_val, controls, def){
 				controls.close();
 			});
 			
-			panel.addEventListener('pointerdown', e=>{
+			panel.onpointerdown = e=>{
 				if(e.target.classList.contains('field-dropdown-calendar-day-date')) return;
 				
 				e.preventDefault();
 				e.stopPropagation();
 				inputs.text.focus();
-			});
+			};
 			
 			o.update();
 			select(options.findIndex(option=>option.date === inputs.text.value));
@@ -463,6 +440,7 @@ function get_panel(){
 	
 	panel = document.createElement('div');
 	panel.className = 'field-dropdown-panel';
+	panel.setAttribute('popover', 'manual');
 	document.body.append(panel);
 	return panel;
 }
@@ -474,21 +452,6 @@ document.addEventListener('pointerdown', e=>{
 	
 	active.close();
 });
-
-document.addEventListener('scroll', schedule_position, true);
-window.addEventListener('resize', schedule_position);
-
-function schedule_position(){
-	if(!active || position_frame !== null) return;
-	
-	position_frame = requestAnimationFrame(_=>{
-		position_frame = null;
-		
-		if(inactivate()) return;
-		
-		active.position();
-	});
-}
 
 function inactivate(){
 	if(!active) return true;
